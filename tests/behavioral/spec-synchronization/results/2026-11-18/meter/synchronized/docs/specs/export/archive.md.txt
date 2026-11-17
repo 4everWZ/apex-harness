@@ -1,0 +1,13 @@
+# 导出规格
+
+## 契约
+
+导出请求的 `format` 参数只接受 `jsonl` 和 `csv`，省略时默认 `jsonl`。其他值返回 HTTP 400，不输出部分文件。默认格式的取舍见[导出默认格式决策](../../design/2026-10-12-default-export-design.md)。
+
+导出清单继续使用 `application/vnd.meter.export.v2+json` 媒体类型，客户按此标识选择解析器。导出文件保存 30 天。
+
+本规格尚未定义 CSV 的表头、列顺序和转义规则。
+
+## 验收
+
+现有实现仅支持 JSONL。既有验收已检查默认 JSONL、非法格式返回 HTTP 400 且不输出部分文件、清单媒体类型及 30 天保存期；CSV 尚未实现或验收。见[当前检查](../../evidence/export.md)。

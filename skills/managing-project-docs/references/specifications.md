@@ -42,8 +42,10 @@ For a rejected or abandoned draft:
 
 ## Update or retire
 
-Update the canonical specification in place when an accepted contract changes. Retrieve historical versions from Git rather than creating predecessor files or adding revision hashes, lineage fields, or historical navigation to specifications. Apply the topology recovery rule before replacing content that still needs preservation; the relevant accepted content may include uncommitted changes.
+Update the canonical specification in place. State the behavior and conformance that apply now. Replace superseded clauses and remove notes that only say what was tried, removed, or changed. Preserve current restrictions, error behavior, compatibility obligations, and verification gaps. For example, “An invalid format returns HTTP 400 without producing a partial file” states the contract directly.
 
-Create a separate decision record for replacement or retirement reasoning only when the choice or rationale needs to be accepted, maintained, or referenced independently; otherwise keep the necessary rationale with the specification.
+Use stable subject names for specification titles and new files. Omit document revision numbers and keep version identifiers that belong to the actual API, protocol, or data format. Keep the existing canonical path unless the task includes reorganizing it.
+
+Keep comparisons readers still need in their existing decision record and link directly from the specification where the rationale helps. Use the [decision lifecycle](decisions.md) if the choice needs a new record or successor. Use Git for prior contract text, revision identifiers, and historical navigation. Apply the [topology recovery rule](topology.md#retire-or-delete-an-artifact) before replacing content that still needs preservation, including relevant uncommitted content.
 
 When a contract retires without a successor, apply the topology retirement procedure. Do not leave a retired contract as the current contract or invent a successor only to retain the file.

@@ -48,7 +48,7 @@ For a feature with a material design choice, draft the proposed contract before 
 - work plans: `docs/plans/<topic>.md`
 - handoffs: `docs/handoffs/<topic>.md`
 
-Specification paths may be flat or grouped into business, subsystem, or technical subdirectories. Grouping supports navigation without requiring a document for each directory or mirroring every specification layer; keep existing canonical paths unless reorganizing them is part of the task. Update accepted contracts in place; Git owns historical versions, while specifications carry the current contract and current conformance conclusion.
+Specification paths may be flat or grouped into business, subsystem, or technical subdirectories. Grouping supports navigation without requiring a document for each directory or mirroring every specification layer. Keep existing canonical paths unless reorganizing them is part of the task. Use stable subject names for titles and new files. Update the accepted contract and its conformance conclusion in place. Git holds prior versions, and decisions hold any comparisons readers still need.
 
 ## Validation
 
