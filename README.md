@@ -7,8 +7,8 @@ APEX bundles two Codex skills:
 
 ## When to use
 
-- Use the harness for substantial coding, cross-module refactors, architecture, research, ML, or any change whose semantic consequences need explicit risk, evidence, or completion discipline. Do not use it for trivial low-risk local edits.
-- Use document management when defining or changing a maintained project contract, resolving a missing contract owner, or creating, changing, synchronizing, reorganizing, consolidating, or retiring one of its project artifacts. Determine information ownership and lifecycle first, then reuse a suitable canonical owner or create one where needed. Minimize duplicate maintenance rather than file count.
+- Use the harness for substantial engineering and for changes to compatibility, shared behavior, data meaning, or research and ML methods, even when the edit is small. Choose verification by the consequence of an error.
+- Use document management when accepted requirements, conformance, feedback, or the ownership or lifecycle of a maintained project artifact changes. An existing README, API document, or acceptance record may already own the relevant information.
 
 Both skills are installed together. Each has its own frontmatter trigger and responsibility; no router is required.
 

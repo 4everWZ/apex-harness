@@ -85,7 +85,7 @@ Before deleting any project artifact:
 1. Transfer every still-current fact to the artifact that owns it.
 2. Redirect or remove every current inbound reference.
 3. Preserve required evidence in its designated evidence system.
-4. Retain the artifact only for an established audit, current consumer, recovery, or repository-convention reason. Historical chronology alone does not justify keeping the file.
+4. Keep content needed for an established audit, current consumer, recovery, or repository convention. When a retained predecessor has an assigned consumer and removal condition, keep those details discoverable with its exact content. If Git history is the designated recovery source, give any needed retrieval details in the response. Add maintained navigation only when the task or repository calls for it.
 5. Otherwise delete it.
 
 A superseded status does not itself require retention. If a retained decision predecessor is removed, any retained lineage bypasses it and current links resolve to the successor.
