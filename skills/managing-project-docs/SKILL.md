@@ -19,3 +19,5 @@ Start with the reference that governs the requested change. A specification-only
 - Read [acceptance and feedback](references/acceptance.md) when maintaining ongoing results or deciding how feedback changes the current records.
 - Use [topology](references/topology.md) to resolve canonical paths or defaults, consolidate, or retire artifacts. It links to fallback templates.
 - Read [decisions](references/decisions.md) when establishing or maintaining an independent decision record. Read [work plans and handoffs](references/working-docs.md) when the task needs a maintained work plan or transfers responsibility.
+
+When carrying out a saved plan, apply its [retirement rules](references/working-docs.md#retire-working-documents) before reporting completion, including work finished in the same session.
