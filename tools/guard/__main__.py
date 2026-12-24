@@ -64,30 +64,49 @@ def execute(root, args, path):
     if previous != current:
         if task.pop("review", None):
             task["stale"] = [key for key in current if previous.get(key) != current[key]]
+        # Keep the discovery cursor until its paths have actually been routed.
+        task.setdefault("discovery", previous)
         task["last"] = current
         save(path, task)
     if args.action == "begin":
         return emit("resumed", head=task["start"]["head"][:12])
     if args.action == "discover":
         # A detail request may follow a truncated incremental response.
-        source = task["start"] if args.detail else previous
+        cursor = task.pop("discovery", previous)
+        source = task["start"] if args.detail else cursor
         delta, history = changes(root, source, current)
         names = delta | history | {n.replace("\\", "/").removeprefix("./") for n in args.paths}
-        if current["policy"] != previous["policy"]:
+        pending = task.pop("pending", {})
+        if current["policy"] != cursor["policy"]:
             task["hints"] = {}
+            pending = {}
             net, committed = changes(root, task["start"], current)
             names.update(net | committed)
+            delta.update(net)
+            history.update(committed)
         found = candidates(cfg, names)
+        unseen = {kind: set(values) | set(pending.get(kind, []))
+                  for kind, values in found.items()}
+        # Required guidance supersedes optional hints even across discoveries.
+        unseen["optional_skills"] -= (unseen["skills"] | set(task["hints"].get("skills", [])))
         new = {}
-        for kind, values in found.items():
+        for kind, values in unseen.items():
             seen = set(task["hints"].get(kind, []))
-            new[kind] = sorted(set(values) - seen)
-            task["hints"][kind] = sorted(seen | set(values if args.detail else new[kind][:6]))
+            new[kind] = sorted(values if args.detail else values - seen)
+            delivered = new[kind] if args.detail else new[kind][:6]
+            task["hints"][kind] = sorted(seen | set(delivered))
+        path_hints = set(pending.get("paths", []))
+        if not any(found.values()) and (delta or history):
+            path_hints.update(delta | history)
+        new["paths"] = sorted(names | path_hints if args.detail else path_hints)
+        if not args.detail:
+            # Persist only what the compact response has not yet shown.
+            tail = {kind: values[6:] for kind, values in new.items() if len(values) > 6}
+            if tail:
+                task["pending"] = tail
         save(path, task)
         if args.detail:
-            return emit("discovery", paths=sorted(names), **found)
-        if not any(found.values()) and (delta or history):
-            new["paths"] = sorted(delta | history)
+            return emit("discovery", **new)
         return emit("new" if any(new.values()) else "unchanged", **new)
     if args.action == "review":
         task.pop("review", None)

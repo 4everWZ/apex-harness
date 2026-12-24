@@ -39,6 +39,8 @@ def snapshot(root):
     for item in records.split("\0"):
         if item.startswith("# branch.oid "):
             head = item.split(" ", 2)[2]
+        elif item.startswith("# branch.head "):
+            branch = item.split(" ", 2)[2]
         elif item.startswith("? "):
             path = item[2:]
             dirty[path] = ["?", identity(root / path)]
@@ -52,7 +54,7 @@ def snapshot(root):
             dirty[path] = [xy, index_mode, work_mode, index, content]
         elif item and not item.startswith("#"):
             raise ValueError("Unmerged or unsupported Git status. Review manually.")
-    return {"head": head, "dirty": dirty}
+    return {"head": head, "branch": branch, "dirty": dirty}
 
 
 def paths(root, *args):
@@ -78,9 +80,19 @@ def changes(root, old, new):
 
 
 def save(path, state):
-    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as stream:
-        json.dump(state, stream, separators=(",", ":"))
-    os.replace(stream.name, path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(state, stream, separators=(",", ":"))
+        os.replace(temporary, path)
+    except BaseException:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass  # Preserve the state-write error if cleanup is also denied.
+        raise
 
 
 @contextmanager

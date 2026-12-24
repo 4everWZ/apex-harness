@@ -1,10 +1,12 @@
 """Black-box tests exercise the installed-style directory entry point with real Git."""
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 GUARD = ROOT / "tools" / "guard"
@@ -176,6 +178,85 @@ skills=["1","2","3","4","5","6","7"]
         self.assertEqual(detail["paths"], ["added"])
         self.assertEqual(len(detail["skills"]), 7)
 
+    def test_incremental_discovery_drains_truncated_hints_without_new_paths(self):
+        self.write(".apex-guard.toml", """
+[[rule]]
+paths=["first.py"]
+skills=["1","2","3","4","5","6","7"]
+optional_skills=["a","b","c","d","e","f","g"]
+owners=["own1","own2","own3","own4","own5","own6","own7"]
+""")
+        self.guard("begin", "a")
+        self.write("first.py", "one")
+        first = self.guard("discover", "a")
+        for kind in ("skills", "optional_skills", "owners"):
+            self.assertEqual(first[kind + "_more"], 1)
+        second = self.guard("discover", "a")
+        self.assertEqual(second["skills"], ["7"])
+        self.assertEqual(second["optional_skills"], ["g"])
+        self.assertEqual(second["owners"], ["own7"])
+        self.assertEqual(self.guard("discover", "a")["status"], "unchanged")
+
+    def test_explicit_discovery_pending_required_supersedes_optional(self):
+        self.write(".apex-guard.toml", """
+[[rule]]
+paths=["first.py"]
+optional_skills=["a","b","c","d","e","f","g"]
+[[rule]]
+paths=["second.py"]
+skills=["g"]
+""")
+        self.guard("begin", "a")
+        first = self.guard("discover", "a", "first.py")
+        self.assertEqual(first["optional_skills_more"], 1)
+        second = self.guard("discover", "a", "second.py")
+        self.assertEqual(second["skills"], ["g"])
+        self.assertNotIn("optional_skills", second)
+        self.assertEqual(self.guard("discover", "a", "first.py")["status"], "unchanged")
+
+    def test_unconfigured_discovery_drains_truncated_paths(self):
+        self.guard("begin", "a")
+        for i in range(9):
+            self.write(f"changed{i}", "change")
+        first = self.guard("discover", "a")
+        self.assertEqual(first["paths_more"], 3)
+        second = self.guard("discover", "a")
+        self.assertEqual(first["paths"] + second["paths"], [f"changed{i}" for i in range(9)])
+        self.assertEqual(self.guard("discover", "a")["status"], "unchanged")
+        self.assertEqual(len(self.guard("discover", "a", "--detail")["paths"]), 9)
+
+    def test_resume_observation_preserves_discovery_and_refreshes_policy(self):
+        self.write(".apex-guard.toml", """
+[[rule]]
+paths=["*.py"]
+skills=["old1","old2","old3","old4","old5","old6","old7"]
+""")
+        self.guard("begin", "a")
+        self.write("first.py", "one")
+        self.guard("begin", "a")
+        first = self.guard("discover", "a")
+        self.assertEqual(first["skills_more"], 1)
+        self.write(".apex-guard.toml", """
+[[rule]]
+paths=["*.py"]
+skills=["new"]
+""")
+        self.guard("begin", "a")
+        self.assertEqual(self.guard("discover", "a")["skills"], ["new"])
+        self.assertEqual(self.guard("discover", "a")["status"], "unchanged")
+
+    def test_same_commit_new_branch_invalidates_confirmation(self):
+        self.guard("begin", "a")
+        self.confirm()
+        original = self.git("rev-parse", "HEAD")
+        self.git("switch", "-c", "another-branch")
+        self.assertEqual(self.git("rev-parse", "HEAD"), original)
+        stale = self.guard("verify", "a", code=2)
+        self.assertEqual(stale["status"], "stale")
+        self.assertIn("branch", stale["changed"])
+        # A deliberate switch can use the original task baseline after re-review.
+        self.confirm()
+
     def test_empty_repo_and_new_domain(self):
         self.root = self.root / "empty"
         self.root.mkdir()
@@ -186,6 +267,21 @@ skills=["1","2","3","4","5","6","7"]
         self.git("add", ".")
         self.commit("first")
         self.assertEqual(self.guard("review", "a")["paths"], ["first"])
+
+
+class StateWrite(unittest.TestCase):
+    def test_atomic_replace_failure_preserves_state_and_cleans_owned_temp(self):
+        spec = importlib.util.spec_from_file_location("apex_guard_workspace", GUARD / "workspace.py")
+        workspace = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(workspace)
+        with tempfile.TemporaryDirectory(prefix="apex-state-failure-") as directory:
+            state = Path(directory) / "state.json"
+            state.write_text('{"old": true}', encoding="utf-8")
+            with patch.object(workspace.os, "replace", side_effect=PermissionError("fixture")):
+                with self.assertRaises(PermissionError):
+                    workspace.save(state, {"new": True})
+            self.assertEqual(json.loads(state.read_bytes()), {"old": True})
+            self.assertEqual(list(state.parent.iterdir()), [state])
 
 
 if __name__ == "__main__":
