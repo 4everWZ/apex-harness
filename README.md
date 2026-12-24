@@ -12,6 +12,13 @@ APEX bundles two Codex skills:
 
 Both skills are installed together. Each has its own frontmatter trigger and responsibility; no router is required.
 
+## Delivery guard
+
+The [standalone guard](tools/guard/README.md) records a task baseline and detects changes after
+review, including staging and late commits. It runs from the target checkout without Hooks.
+The skills work independently of this optional tool. A skills-only installation does not install its CLI.
+Use the [lead review procedure](skills/apex-harness/references/delivery.md) for integrated changes.
+
 ## Documentation model
 
 | Artifact | Lifecycle | Authoritative for |
@@ -63,4 +70,7 @@ $env:SKILL_CREATOR_PATH = 'C:\path\to\official\skill-creator'
 
 Pass `-Python C:\path\to\python.exe` to use another isolated environment. Static validation checks official skill validity, matching skill names, local Markdown links, non-empty templates, the plugin manifest, and unsupported package paths. It does not enforce skill design, document headings, metadata, or behavioral routing; static validation is not behavioral evaluation.
 
-Behavioral cases for new-project specification boundaries and completeness are in [tests/behavioral/spec-boundaries](tests/behavioral/spec-boundaries/README.md). They use independent executions and semantic review of actual artifacts; recorded results state their scope and limitations.
+Run `.\.venv\Scripts\python.exe -B -m unittest discover -s tests/guard -v` for Git and CLI behavior.
+See the [delivery replay](tests/behavioral/delivery/README.md) and
+[specification cases](tests/behavioral/spec-boundaries/README.md) for independent executions
+and semantic review of actual artifacts. Recorded results state their scope and limitations.

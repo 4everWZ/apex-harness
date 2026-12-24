@@ -8,6 +8,8 @@ Represent development stages as sections, milestones, or tasks in one plan unles
 
 ## Work plans
 
+When delivery evidence changes, check affected open items even if nobody edited the plan. Remove delivered implementation work from the backlog. Keep only the remaining verification, rollout or operational obligation within the goal, with its evidence gap. A link to code or a test is a lead to inspect. Use actual results to decide what it supports. Historical handoffs do not reopen work on their own.
+
 Keep at most one current work plan for one coherent initiative. Before creating another plan, locate and extend the existing current plan. Create a separate plan only when the work has an independent owner, scope, or lifecycle.
 
 Use a work plan to coordinate the unfinished transition from the current contract to the authorized target. Keep only the tasks, claim, evidence state, blockers, and next action needed to resume; remove stale detail instead of appending a work diary. Accepted contract content belongs to its specification owner even while the initiative remains open; apply the specification lifecycle when that owner is missing. Keep proposed changes distinct from the current contract. Transfer rationale when it becomes part of the current contract or an independently owned decision, then replace plan detail with a link to its durable owner.

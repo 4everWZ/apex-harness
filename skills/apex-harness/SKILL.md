@@ -1,6 +1,6 @@
 ---
 name: apex-harness
-description: Implement, review, or verify substantial engineering changes and small edits that can affect compatibility, shared behavior, data semantics, or research results. Use for architecture changes, cross-module refactors, migrations, and changes to ML training or evaluation. Skip low-risk local edits.
+description: Implement, review, or verify changes affecting compatibility, shared behavior, data semantics or research results. Use for cross-module work, migrations, ML changes and final review of parallel or multi-commit deliveries. Skip low-risk local edits.
 ---
 
 # APEX Harness
@@ -13,4 +13,4 @@ Judge risk by what breaks if the change is wrong. Trace the affected contract, c
 
 Consult [workflow](references/workflow.md) when judging consequences, rethinking a failing approach, or deciding whether to ask. Use [verification](references/verification.md) when choosing evidence, regression coverage, or a stopping point. Read [research and ML](references/research-ml.md) when model, data, training, inference, evaluation, or checkpoint semantics change.
 
-When a durable contract changes, keep the accepted change and current verification conclusion with their maintained owners. Consult `managing-project-docs` when an owner is missing or changes. Report the evidence behind the result and any gap that limits the claim.
+For shared contracts, new domains, parallel contributions or multi-commit work, use [delivery review](references/delivery.md) to reconcile the integrated result. When a durable contract or remaining work changes, synchronize its maintained owners with `managing-project-docs` when available. Report evidence and material gaps.

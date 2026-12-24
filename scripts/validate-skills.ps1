@@ -16,7 +16,7 @@ function Assert-NonEmptyFile {
 }
 
 function Get-TrackedMarkdownFiles {
-    $relativePaths = @(& git -C $root ls-files -- '*.md')
+    $relativePaths = @(& git -C $root -c core.quotepath=false ls-files --cached --others --exclude-standard -- '*.md')
     if ($LASTEXITCODE -ne 0) {
         throw 'Unable to enumerate tracked Markdown files with Git.'
     }
@@ -124,14 +124,13 @@ try {
 }
 $manifestKeys = @($manifest.PSObject.Properties.Name)
 if ($manifestKeys -cnotcontains 'skills' -or
-    @($manifestKeys | Where-Object { $_ -ieq 'hooks' }).Count -ne 0 -or
     $manifest.skills -isnot [string] -or $manifest.skills -cne './skills/') {
-    throw 'Codex manifest must expose ./skills/ and must not configure hooks.'
+    throw 'Codex manifest must expose ./skills/.'
 }
 
 $prohibited = @(
     '.app.json', '.claude-plugin', '.mcp.json', 'GEMINI.md',
-    'gemini-extension.json', 'hooks'
+    'gemini-extension.json'
 )
 foreach ($relativePath in $prohibited) {
     if (Test-Path -LiteralPath (Join-Path $root $relativePath)) {

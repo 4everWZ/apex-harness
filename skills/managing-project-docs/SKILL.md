@@ -1,6 +1,6 @@
 ---
 name: managing-project-docs
-description: Create, update, consolidate, or retire maintained project specifications, acceptance results and feedback, decisions, work plans, or handoffs. Use to find where accepted requirements from an SRS belong, or to synchronize a spec with accepted changes and verification results. Skip routine prose edits and one-off writing.
+description: Create, synchronize or retire maintained specifications, acceptance results, decisions, plans and handoffs. Use when requirements, implementation or verification change what a spec promises or what a plan still lists as unfinished. Skip routine prose edits and one-off writing.
 ---
 
 # Managing Project Docs
