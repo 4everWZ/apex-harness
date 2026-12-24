@@ -1,6 +1,6 @@
 # APEX guard
 
-Run the directory with Python 3.11+ from the target Git checkout. The guard uses the standard library and Git. It does not install Hooks, select a model or grant permissions. The project’s own review process takes precedence. Use one confirmation flow.
+Run the directory with Python 3.11+ from the target Git checkout. The guard uses the standard library and Git. It does not implicitly install Hooks, select a model or grant permissions. The project’s own review process takes precedence. Use one confirmation flow.
 
 ## Run from another checkout
 
@@ -24,6 +24,32 @@ Choose a unique lowercase task ID (letters, digits, underscores and hyphens, up 
 - **confirm** accepts the lead's reviewed ticket for the same task and observed state. **verify** checks it again before delivery. On changes, including switching branches at the same commit, reconcile the actual scope and review again. All writers should be finished. No command can detect a write and exact restoration between observations, guarantee a future state or prove semantic correctness.
 
 Each command prints one JSON object. Lists default to six items with a remaining count. A repeat discovery returns remaining unseen hints; use `--detail` for the task's full observed change scope and any outstanding discovery hints, or on review and check for full output. Review detail issues a fresh ticket. Exit codes are 0 for success, 1 for check findings, 2 for stale, incomplete or invalid requests, and 3 for unavailable tooling or invalid data. A failed required check remains unresolved. Never infer a pass from missing data.
+
+## Optional local Codex lifecycle hook
+
+Only opt in on a trusted APEX checkout; this is not needed for manual use. After updating the source repository, register the two user-level events using the same existing launcher or Python entry point:
+
+```powershell
+apex-guard install-hook
+# Equivalent: & "$apex\.venv\Scripts\python.exe" -I -B "$apex\tools\guard" install-hook
+```
+
+The installer writes the standalone user `hooks.json` under `CODEX_HOME` (default `~/.codex`) with an explicit Windows command where appropriate. It preserves existing JSON handlers, refuses to mix actual inline hooks into a second source, and is idempotent. It does not alter trust records or enablement. In local Codex, review and trust the exact registered handlers via `/hooks` or the corresponding Hooks UI. Use the manual commands until trust is established. Remove or disable just the APEX handlers to stop automatic observation. See [official Codex Hooks](https://learn.chatgpt.com/docs/hooks). Personal Dot/cloud orchestration does not execute local command hooks even when another tool runs on the connected computer.
+
+The adapter uses only `UserPromptSubmit` and `Stop`. It records a checkout-local baseline and supplies the task ID; all substantive work in the active milestone reuses it. Read-only turns reuse one unchanged baseline without a Stop notice or ticket. After an observed change, the default is a single advisory reminder for the unfinished milestone. Later turns keep the baseline without another automatic scan or reminder until a confirmation is observed. This is not an automatic semantic review or a requirement to complete a ticket for every small edit. At an actual delivery milestone the lead uses the existing review flow: inspect the real behavior, reconcile affected existing specifications, plans and acceptance evidence (use `managing-project-docs` if available), then confirm and verify that version. A confirmed current receipt closes the hook task at Stop; the next prompt starts the next milestone. A stale confirmed receipt needs review again.
+
+A project can explicitly select its own canonical delivery workflow, even when that workflow is manual, by adding this data-only table to its existing `.apex-guard.toml`:
+
+```toml
+[codex_hook]
+owner = "project"
+```
+
+For compatibility, the adapter also yields to a project with the existing `tools.ci.doc_guard hook` protocol when both prompt and stop invoke the same recognized handler and its module exists. Other unrelated hooks do not opt a project out. The declaration chooses a single workflow, not evidence that a project hook is trusted or enabled. If that hook is unavailable, run the project's own manual review. No project command or checker runs automatically.
+
+If a project deliberately wants a stop-time continuation from the APEX fallback, set `[codex_hook] gate = "stop"` instead. A Git-observed task change with no current confirmation can then request **one** continuation for the active milestone. It preserves the baseline through steering and the continuation prompt. Unresolved coverage is reported, never an endless stop loop. Default `gate = "advisory"` does not block, and `owner = "project"` takes precedence over the gate. The adapter does not determine semantic risk or milestone completion from keywords, path counts or file extensions.
+
+The automatic probe uses the same guard observation and verification contract, not a second checker. `verify --if-changed` reports unchanged when the observed task state still matches its initial state. The automatic probe is time-bounded (four seconds for a guard subprocess, eight seconds for the registered hook). If Git or the guard cannot observe the task, use manual review; no unavailable result counts as a pass. No per-shell or per-edit scan runs. The hook sends fixed short messages and an opaque task ID; it does not store or echo prompts, output, transcripts, or project policy text. Git observations disable external fsmonitor commands. Other checkouts and unfinished subagent work require explicitly integrated review; the lead waits for writers before confirming. Read-only and pending turns reuse their checkout-local task rather than creating one per turn. Confirmed receipts and unfinished task state remain recoverable; the existing task-specific cleanup rule below applies.
 
 ## Project policy and checks
 
@@ -64,4 +90,4 @@ The stateless **check** command is suitable for CI. It supplies the current file
 
 The guard stores local JSON and lock files under the checkout's Git metadata directory in `apex-guard/`. Each task uses a separate lock and atomic replacement. State includes paths, change identities, policy and engine identifiers, hints and a random review identifier. It excludes file bodies, prompts and transcripts. Remove only the finished task's matching files after all writers stop if retention is unnecessary.
 
-Git-visible changes include HEAD and its branch, staged entries, working copies and non-ignored untracked files. Track ignored artifacts separately if relevant. Dirty nested repositories, conflicts, missing tooling or missing history require manual coverage. Preserve uncertain edits. Without Git, record each affected file before touching it. For minimal installation and recovery, remove the local launcher to disable the command and retain the [manual workflow](../../skills/apex-harness/references/delivery.md).
+Git-visible changes include HEAD and its branch, staged entries, working copies and non-ignored untracked files. Track ignored artifacts separately if relevant. Dirty nested repositories, conflicts, missing tooling or missing history require manual coverage. Preserve uncertain edits. Without Git, record each affected file before touching it. To remove the CLI shortcut, remove its local launcher; disable the optional hook handlers separately. Retain the [manual workflow](../../skills/apex-harness/references/delivery.md).

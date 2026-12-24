@@ -10,9 +10,10 @@ import tempfile
 from contextlib import contextmanager
 
 
-def git(root, *args):
+def git(root, *args, timeout=None):
     return subprocess.check_output(
-        ["git", "--no-optional-locks", *args], cwd=root, stderr=subprocess.PIPE
+        ["git", "-c", "core.fsmonitor=false", "--no-optional-locks", *args],
+        cwd=root, stderr=subprocess.PIPE, timeout=timeout
     ).decode("utf-8", "surrogateescape")
 
 
@@ -21,9 +22,11 @@ def root_path():
     return Path(output.rstrip("\r\n"))
 
 
-def identity(path):
+def identity(path, root):
     if path.is_symlink():
         return "link:" + hashlib.sha256(os.fsencode(os.readlink(path))).hexdigest()
+    if not path.resolve().is_relative_to(root.resolve()):
+        raise ValueError("File outside checkout. Review manually.")
     if not path.exists():
         return "missing"
     if not path.is_file():
@@ -43,14 +46,18 @@ def snapshot(root):
             branch = item.split(" ", 2)[2]
         elif item.startswith("? "):
             path = item[2:]
-            dirty[path] = ["?", identity(root / path)]
+            dirty[path] = ["?", identity(root / path, root)]
         elif item.startswith("1 "):
             _, xy, sub, _, index_mode, work_mode, _, index, path = item.split(" ", 8)
             if sub.startswith("S") and sub[2:] != "..":
                 raise ValueError(f"Review dirty submodule separately: {path}")
-            content = git(root / path, "rev-parse", "HEAD").strip() if (
-                sub.startswith("S") and (root / path).is_dir()
-            ) else identity(root / path)
+            candidate = root / path
+            if sub.startswith("S") and candidate.is_dir():
+                if not candidate.resolve().is_relative_to(root.resolve()):
+                    raise ValueError("Submodule outside checkout. Review manually.")
+                content = git(candidate, "rev-parse", "HEAD").strip()
+            else:
+                content = identity(candidate, root)
             dirty[path] = [xy, index_mode, work_mode, index, content]
         elif item and not item.startswith("#"):
             raise ValueError("Unmerged or unsupported Git status. Review manually.")
@@ -75,16 +82,17 @@ def changes(root, old, new):
                               "--name-only", "-z", a, b, "--")
         if b != "(initial)":
             history = paths(root, "log", "--format=", "--name-only", "--no-renames",
-                            "--diff-merges=first-parent", "-z", b if a == "(initial)" else a+".."+b, "--")
+                            "--diff-merges=first-parent", "--no-ext-diff", "-z",
+                            b if a == "(initial)" else a+".."+b, "--")
     return pending | committed, history
 
 
-def save(path, state):
+def save(path, state, *, indent=None):
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as stream:
             temporary = Path(stream.name)
-            json.dump(state, stream, separators=(",", ":"))
+            json.dump(state, stream, separators=(",", ":"), indent=indent)
         os.replace(temporary, path)
     except BaseException:
         if temporary is not None:
@@ -95,15 +103,24 @@ def save(path, state):
         raise
 
 
+def cache_folder(git_dir):
+    git_dir = Path(git_dir).resolve()
+    folder = git_dir / "apex-guard"
+    if folder.resolve() != folder:
+        raise ValueError("Guard cache must remain inside Git metadata.")
+    return folder
+
+
 @contextmanager
-def task_file(root, task):
-    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", task):
-        raise ValueError("Use a unique lower-case task ID (letters, digits, - or _).")
-    folder = Path(git(root, "rev-parse", "--absolute-git-dir").strip()) / "apex-guard"
+def locked_state(folder, stem):
     folder.mkdir(exist_ok=True)
-    path = folder / f"task-{task}.json"
+    path = folder / f"{stem}.json"
+    lock_path = path.with_suffix(".lock")
+    for candidate in (path, lock_path):
+        if candidate.is_symlink() or candidate.resolve().parent != folder.resolve():
+            raise ValueError("Guard state must remain inside its cache.")
     # Lock a stable sibling, since state updates atomically replace the JSON file.
-    with path.with_suffix(".lock").open("a+b") as lock:
+    with lock_path.open("a+b") as lock:
         lock.seek(0)
         if os.name == "nt":
             import msvcrt
@@ -111,4 +128,13 @@ def task_file(root, task):
         else:
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield path
+
+
+@contextmanager
+def task_file(root, task):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", task):
+        raise ValueError("Use a unique lower-case task ID (letters, digits, - or _).")
+    folder = cache_folder(git(root, "rev-parse", "--absolute-git-dir").strip())
+    with locked_state(folder, f"task-{task}") as path:
         yield path

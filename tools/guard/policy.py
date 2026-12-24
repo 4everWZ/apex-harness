@@ -27,6 +27,17 @@ def strings(obj, key):
     return items
 
 
+def hook_options(cfg):
+    options = cfg.get("codex_hook", {})
+    if not isinstance(options, dict):
+        raise ValueError("Expected a codex_hook table")
+    owner = options.get("owner", "apex")
+    gate = options.get("gate", "advisory")
+    if owner not in ("apex", "project") or gate not in ("advisory", "stop"):
+        raise ValueError("Invalid codex_hook owner or gate")
+    return owner, gate
+
+
 def load(root, name):
     path = local(root, name or ".apex-guard.toml")
     if not name and not path.exists():
@@ -35,6 +46,7 @@ def load(root, name):
     cfg = tomllib.loads(data.decode("utf-8-sig"))
     if cfg.get("version", 1) != 1:
         raise ValueError("Unsupported policy version")
+    hook_options(cfg)
     review, documents = cfg.get("review", {}), cfg.get("documents", {})
     if not isinstance(review, dict) or not isinstance(documents, dict):
         raise ValueError("Invalid review or documents table")

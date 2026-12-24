@@ -16,7 +16,7 @@ Both skills are installed together. Each has its own frontmatter trigger and res
 
 The [standalone guard](tools/guard/README.md) records a task baseline and detects changes after
 review, including staging and late commits. It runs from the target checkout without Hooks.
-The skills work independently of this optional tool. A skills-only installation does not install its CLI.
+The skills work independently of this optional tool. A skills-only installation does not install its CLI or hooks. The [optional local Codex adapter](tools/guard/README.md#optional-local-codex-lifecycle-hook) provides milestone-scoped advisory review when the project has no own delivery guard.
 Use the [lead review procedure](skills/apex-harness/references/delivery.md) for integrated changes.
 
 ## Documentation model

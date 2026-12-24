@@ -136,6 +136,10 @@ def execute(root, args, path):
         return emit("review", ticket=ticket, base=task["start"]["head"][:12],
                     head=current["head"][:12], count=len(names), checker=bool(args.checker), **info)
 
+    if args.action == "verify" and args.if_changed:
+        start = task["start"]
+        if all(start.get(key) == current[key] for key in ("head", "branch", "dirty", "policy", "engine")):
+            return emit("unchanged")
     record = task.get("review")
     if not record:
         return emit("stale" if task.get("stale") else "unreviewed", 2, changed=task.get("stale"))
@@ -151,6 +155,12 @@ def execute(root, args, path):
 
 
 def main(args):
+    if args.action == "hook":
+        from codex_hook import run_hook
+        return run_hook()
+    if args.action == "install-hook":
+        from codex_hook import install
+        return install(args.codex_home)
     root = root_path()
     if args.action == "check":
         cfg, _ = load(root, args.policy)
@@ -168,6 +178,9 @@ def main(args):
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     actions = cli.add_subparsers(dest="action", required=True)
+    actions.add_parser("hook", help="Codex lifecycle adapter (JSON on stdin)")
+    install = actions.add_parser("install-hook", help="register the optional user hook")
+    install.add_argument("--codex-home", type=Path, help="explicit Codex home (default CODEX_HOME or ~/.codex)")
     for name in ("begin", "discover", "review", "confirm", "verify", "check"):
         sub = actions.add_parser(name)
         if name != "check":
@@ -178,6 +191,9 @@ def parser():
             sub.add_argument("paths", nargs="*")
         if name == "confirm":
             sub.add_argument("ticket")
+        if name == "verify":
+            sub.add_argument("--if-changed", action="store_true",
+                             help="report unchanged when the observed task scope is unchanged")
         if name in ("discover", "review", "check"):
             sub.add_argument("--detail", action="store_true")
         if name in ("review", "check"):
