@@ -6,9 +6,13 @@
 
 ## Work
 
-| Task | Done when | Dependency or owner — optional |
+| Milestone or task | Done when | Dependency or owner — optional |
 |---|---|---|
 |  |  |  |
+
+## Resume
+
+[Only what the next session needs about the agreed approach, remaining evidence and where to start. Omit if clear above.]
 
 ## Blockers
 

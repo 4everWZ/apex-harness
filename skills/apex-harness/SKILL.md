@@ -1,6 +1,6 @@
 ---
 name: apex-harness
-description: Implement, review, or verify changes affecting compatibility, shared behavior, data semantics or research results. Use for cross-module work, migrations, ML changes and final review of parallel or multi-commit deliveries. Skip low-risk local edits.
+description: Implement, resume, review, or verify changes affecting compatibility, shared behavior, data semantics or research results. Use for cross-module work, migrations, ML changes and final review of parallel or multi-commit deliveries. Skip low-risk local edits.
 ---
 
 # APEX Harness
@@ -11,6 +11,10 @@ Judge risk by what breaks if the change is wrong. Trace the affected contract, c
 - Resolve choices from the accepted contract and task inputs. Ask when those sources leave a material choice about the delivered behavior, data or evaluation semantics, or the permissible conclusion.
 - If repeated repairs mainly support an earlier workaround, revisit the assumption it protects. Test a simpler in-scope alternative before adding another layer.
 
+When starting or resuming planned work, check the next outcome and its dependencies against the current implementation and applicable evidence. Pick up at the first real gap, which may be verification alone. Verify each milestone against its intended outcome.
+
 Consult [workflow](references/workflow.md) when judging consequences, rethinking a failing approach, or deciding whether to ask. Use [verification](references/verification.md) when choosing evidence, regression coverage, or a stopping point. Read [research and ML](references/research-ml.md) when model, data, training, inference, evaluation, or checkpoint semantics change.
 
-For shared contracts, new domains, parallel contributions or multi-commit work, use [delivery review](references/delivery.md) to reconcile the integrated result. When a durable contract or remaining work changes, synchronize its maintained owners with `managing-project-docs` when available. Report evidence and material gaps.
+For shared contracts, new domains, parallel contributions or multi-commit work, consult [delivery review](references/delivery.md) before the first write or writable delegation. Reconcile and confirm the integrated result at delivery.
+
+Use `managing-project-docs` when available to persist approved work that needs coordination or resumption and to synchronize maintained owners as the contract, evidence or remaining work changes. Report evidence and material gaps.

@@ -1,6 +1,6 @@
 ---
 name: managing-project-docs
-description: Create, synchronize or retire maintained specifications, acceptance results, decisions, plans and handoffs. Use when requirements, implementation or verification change what a spec promises or what a plan still lists as unfinished. Skip routine prose edits and one-off writing.
+description: Create, synchronize or retire maintained specifications, acceptance results, decisions, plans and handoffs. Use to turn an approved approach into a resumable work plan or when requirements, implementation or verification change what a spec promises or what remains unfinished. Skip routine prose edits and one-off writing.
 ---
 
 # Managing Project Docs

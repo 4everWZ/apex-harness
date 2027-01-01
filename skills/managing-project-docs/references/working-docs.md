@@ -2,9 +2,7 @@
 
 ## Decide whether a working document is needed
 
-Do not create a work plan for an ordinary single-session change that can be completed and verified directly. Use one when work must resume across sessions, multiple contributors or systems must coordinate, ordered dependencies matter, blockers must remain visible, or the user explicitly requests a persisted plan.
-
-Represent development stages as sections, milestones, or tasks in one plan unless they have independent owners and lifecycles. Resuming the same work later is not by itself a handoff; a handoff requires an actual transfer.
+Use a work plan when work must resume across sessions, multiple contributors or systems must coordinate, ordered dependencies matter, blockers must remain visible, or the user explicitly requests a persisted plan. An ordinary change that can be completed and verified directly needs no plan just because it began in Plan Mode. Resuming work is a handoff only if responsibility transfers.
 
 ## Work plans
 
@@ -12,7 +10,9 @@ When delivery evidence changes, check affected open items even if nobody edited 
 
 Keep at most one current work plan for one coherent initiative. Before creating another plan, locate and extend the existing current plan. Create a separate plan only when the work has an independent owner, scope, or lifecycle.
 
-Use a work plan to coordinate the unfinished transition from the current contract to the authorized target. Keep only the tasks, claim, evidence state, blockers, and next action needed to resume; remove stale detail instead of appending a work diary. Accepted contract content belongs to its specification owner even while the initiative remains open; apply the specification lifecycle when that owner is missing. Keep proposed changes distinct from the current contract. Transfer rationale when it becomes part of the current contract or an independently owned decision, then replace plan detail with a link to its durable owner.
+When a plan is warranted and writing is authorized, capture the agreed approach before implementation. Preserve enough technical choices, dependencies, evidence gaps, blockers and next action to resume without the conversation. Group staged work into milestones by independently checkable outcome within the same plan. Simple tasks can stand alone.
+
+Keep the plan focused on the unfinished transition to the authorized target. Replace stale detail as work progresses. Accepted contract content belongs to its specification owner even while the initiative remains open; apply the specification lifecycle when that owner is missing. Keep proposed changes distinct from the current contract. Transfer rationale when it becomes part of the current contract or an independently owned decision, then replace plan detail with a link to its durable owner.
 
 When work uses input requirements, keep detailed implementation tracking, clarifications, and approved deviations in working context or the current plan. In a plan, reference the minimum relevant inputs and map tasks to existing requirement IDs or source sections only when needed to avoid omissions. Use direct references instead of transcribing inputs into another requirements document.
 
