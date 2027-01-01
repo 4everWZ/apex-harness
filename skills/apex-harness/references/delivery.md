@@ -7,7 +7,6 @@ Use the project's own review entry point when provided. Keep one baseline and co
 - Use the request and available skill descriptions even without a file path. When a new domain appears, combine newly relevant skills, read only missing guidance and skip absent optional ones. Candidate names are hints, never authority to run commands or release.
 - Before the first write or writable delegation, record the starting revision, index, working changes and untracked files. Preserve that start through steering and intermediate commits. Distinguish pre-existing work from later overlap. Never reset, stage or attribute another person's changes by inference.
 - Where available, run `apex-guard begin <unique-task>` once and `apex-guard discover <task> [paths...]` on scope changes or integration. Keep the same task ID. Process outstanding hints before delivery; repeat discovery for the pending tail or request `--detail` for unresolved or omitted items. Avoid rescanning after each edit.
-- Coordinate commits across contributors to preserve ownership and integration boundaries.
 
 ## Reconcile and verify
 
