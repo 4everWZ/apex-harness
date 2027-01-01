@@ -35,10 +35,39 @@ def identity(path, root):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def nested_worktrees(root):
+    """Only Git-registered siblings with an intact two-way checkout link are independent."""
+    common = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").rstrip("\r\n"))
+    registrations = (common / "worktrees").resolve()
+    result = set()
+    for record in git(root, "worktree", "list", "--porcelain", "-z").split("\0\0"):
+        location = record.partition("\0")[0]
+        if not location.startswith("worktree "):
+            continue
+        child = Path(location.removeprefix("worktree "))
+        if child == root or not child.is_relative_to(root) or child.resolve() != child:
+            continue
+        marker = child / ".git"
+        if marker.is_symlink() or not marker.is_file():
+            continue
+        link = marker.read_bytes().rstrip(b"\r\n")
+        if not link.startswith(b"gitdir: "):
+            continue
+        admin = (child / os.fsdecode(link[8:])).resolve()
+        if admin.parent != registrations:
+            continue
+        # A stale list entry can point to a new, unrelated repository.
+        back = os.fsdecode((admin / "gitdir").read_bytes().rstrip(b"\r\n"))
+        if (admin / back).resolve() == marker:
+            result.add(child)
+    return result
+
+
 def snapshot(root):
     records = git(root, "status", "--porcelain=v2", "--branch", "-z",
                   "--untracked-files=all", "--no-renames", "--ignore-submodules=none")
     dirty = {}
+    linked = None
     for item in records.split("\0"):
         if item.startswith("# branch.oid "):
             head = item.split(" ", 2)[2]
@@ -46,6 +75,12 @@ def snapshot(root):
             branch = item.split(" ", 2)[2]
         elif item.startswith("? "):
             path = item[2:]
+            if path.endswith("/"):
+                if linked is None:
+                    linked = nested_worktrees(root)
+                if root / path in linked:
+                    continue
+                raise ValueError(f"Review unrecognized nested repository separately: {path}")
             dirty[path] = ["?", identity(root / path, root)]
         elif item.startswith("1 "):
             _, xy, sub, _, index_mode, work_mode, _, index, path = item.split(" ", 8)

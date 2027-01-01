@@ -168,6 +168,44 @@ class Hook(unittest.TestCase):
         self.assertEqual(self.hook("Stop",session="b"),{})
         self.assertEqual(self.cli("hook",payload=self.payload("Stop",root=linked)),{})
 
+    def test_nested_worktree_belongs_to_its_own_checkout(self):
+        linked = self.root / "auxiliary trees" / "feature"
+        self.git(self.root, "worktree", "add", "-b", "child", str(linked))
+        (linked / "original").write_text("child only")
+        parent = self.start()
+        child = self.start(root=linked)
+        (linked / "pending").touch()
+        self.assertEqual(self.hook("Stop"), {})
+        self.assertIn(child, self.hook("Stop", root=linked)["systemMessage"])
+        self.assertEqual(self.confirm(child, root=linked)["paths"], ["pending"])
+        self.write("auxiliary trees/sibling", "parent change")
+        self.assertEqual(self.confirm(parent)["paths"], ["auxiliary trees/sibling"])
+
+        # A stale registration cannot bless a foreign repository at that same path.
+        linked.rename(linked.with_name("moved"))
+        self.git(self.root, "init", "-q", str(linked))
+        self.assertIn("nested", self.cli("begin", "foreign", code=3)["reason"].lower())
+
+    def test_unknown_repository_submodule_and_conflict_require_review(self):
+        foreign = self.repo("external")
+        self.git(self.root, "-c", "protocol.file.allow=always", "submodule", "add", str(foreign), "vendor")
+        self.commit(self.root)
+        self.cli("begin", "clean")
+        (self.root / "vendor" / "original").write_text("local edits")
+        self.assertIn("dirty submodule", self.cli("begin", "sub", code=3)["reason"].lower())
+        self.git(self.root / "vendor", "restore", "original")
+        self.git(self.root, "switch", "-c", "side")
+        self.write("original", "side")
+        self.git(self.root, "add", "original")
+        self.commit(self.root)
+        self.git(self.root, "switch", "-")
+        self.write("original", "main")
+        self.git(self.root, "add", "original")
+        self.commit(self.root)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git(self.root, "merge", "--no-commit", "side")
+        self.assertIn("unmerged", self.cli("begin", "conflict", code=3)["reason"].lower())
+
     def test_non_git_and_missing_tools_fail_open_without_payload(self):
         non_git=self.temp/"plain"
         non_git.mkdir()
