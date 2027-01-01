@@ -1,6 +1,6 @@
 ---
 name: apex-harness
-description: Implement, resume, review, or verify changes affecting compatibility, shared behavior, data semantics or research results. Use for cross-module work, migrations, ML changes and final review of parallel or multi-commit deliveries. Skip low-risk local edits.
+description: Implement, resume, review, or verify changes affecting compatibility, shared behavior, data semantics or research results. Use for cross-module work, migrations, ML changes and deliveries spanning multiple milestones, contributors or commits. Skip low-risk local edits.
 ---
 
 # APEX Harness
@@ -15,6 +15,6 @@ When starting or resuming planned work, check the next outcome and its dependenc
 
 Consult [workflow](references/workflow.md) when judging consequences, rethinking a failing approach, or deciding whether to ask. Use [verification](references/verification.md) when choosing evidence, regression coverage, or a stopping point. Read [research and ML](references/research-ml.md) when model, data, training, inference, evaluation, or checkpoint semantics change.
 
-For shared contracts, new domains, parallel contributions or multi-commit work, consult [delivery review](references/delivery.md) before the first write or writable delegation. Reconcile and confirm the integrated result at delivery.
+For shared contracts, new domains or work spanning multiple milestones, contributors or commits, consult [delivery review](references/delivery.md) before the first write or writable delegation. Reconcile and confirm the integrated result at delivery.
 
 Use `managing-project-docs` when available to persist approved work that needs coordination or resumption and to synchronize maintained owners as the contract, evidence or remaining work changes. Report evidence and material gaps.
